@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  web:
+    image: actuatorgateway:v1
+    build: .
+    container_name: actuatorgateway
+    ports:
+      - "8008:8008"
+    networks:
+      - docthosp-net
+
+networks:
+  docthosp-net:
+    external: true

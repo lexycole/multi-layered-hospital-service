@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - docthosp-net
+
+  web:
+    image: hospdoctapigateway:v1
+    build: .
+    container_name: hospdoctapigateway
+    ports:
+      - "9097:9097"
+    depends_on:
+      - zipkin
+    networks:
+      - docthosp-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.5.5
+    container_name: keycloak
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - docthosp-net
+
+networks:
+  docthosp-net:
+    external: true

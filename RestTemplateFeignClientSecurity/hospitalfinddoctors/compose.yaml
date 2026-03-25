@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  web:
+    image: hospitalfinddoctors:v1
+    build: .
+    container_name: hospitalfinddoctors
+    ports:
+      - "9091:9091"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/hospital
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_DATASOURCE_DRIVER-CLASS-NAME=org.postgresql.Driver
+    depends_on:
+      - postgres
+    networks:
+      - docthosp-net
+
+  rabbitmq:
+    image: rabbitmq:3.9-management-alpine
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - 'RABBITMQ_DEFAULT_PASS=guest'
+      - 'RABBITMQ_DEFAULT_USER=guest'
+    networks:
+      - docthosp-net
+
+  postgres:
+    image: postgres:16
+    container_name: postgres-hospital-db
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5440:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - docthosp-net
+
+volumes:
+  pgdata:
+
+networks:
+  docthosp-net:
+    external: true
